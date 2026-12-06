@@ -54,5 +54,34 @@ int main()
         return 1;
     }
 
+    ListenSocket = socket(result->ai_family, result->ai_socktype, result->ai_protocol);
+    if (ListenSocket == INVALID_SOCKET)
+    {
+        printf("Could not create socket: %d", WSAGetLastError());
+        freeaddrinfo(result);
+        WSACleanup();
+        return 1;
+    }
+
+    iResult = bind(ListenSocket, result->ai_addr, (int)result->ai_addrlen);
+    if (iResult == SOCKET_ERROR)
+    {
+        printf("bind failed: %d\n", WSAGetLastError());
+        closesocket(ListenSocket);
+        freeaddrinfo(result);
+        WSACleanup();
+        return 1;
+    }
+
+    freeaddrinfo(result);
+    iResult = listen(ListenSocket, SOMAXCONN);
+    if (iResult == SOCKET_ERROR)
+    {
+          printf("Socket listen failed: %d\n", WSAGetLastError());
+          closesocket(ListenSocket);
+          WSACleanup();
+          return 1;
+    }
+
     return 0;
 }
