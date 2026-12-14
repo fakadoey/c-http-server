@@ -3,10 +3,12 @@
 #include <ws2tcpip.h>
 
 #define DEFAULT_PORT 3000
+#define BUF_LEN 512
 
 struct addrinfo *result = NULL, *ptr = NULL, hints;
 WSADATA wsaData;
 SOCKET ListenSocket = INVALID_SOCKET;
+SOCKET ClientSocket = INVALID_SOCKET;
 
 int main()
 {
@@ -83,5 +85,36 @@ int main()
           return 1;
     }
 
+    printf("Listen on port %d\n", port);
+
+    // Client shit
+    ClientSocket = accept(ListenSocket, NULL, NULL);
+    if(ClientSocket == INVALID_SOCKET){
+        printf("Could not accept connection: %d\n", WSAGetLastError());
+         closesocket(ListenSocket);
+        WSACleanup();
+        return 1;
+    }
+
+    printf("Client connected!\n");
+
+    char recvbuf[BUF_LEN];
+    int bytesReceived;
+    while ((bytesReceived = recv(ClientSocket, recvbuf, BUF_LEN - 1, 0)) > 0)
+    {
+        recvbuf[bytesReceived] = '\0';
+        printf("Received: %s", recvbuf);
+        send(ClientSocket, recvbuf, bytesReceived, 0);
+    }
+
+    if (bytesReceived == SOCKET_ERROR)
+    {
+        printf("recv failed: %d\n", WSAGetLastError());
+    }
+
+    closesocket(ClientSocket);
+    closesocket(ListenSocket);
+    WSACleanup();
+    
     return 0;
 }
