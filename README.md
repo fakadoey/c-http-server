@@ -1,0 +1,1 @@
+gcc -Wall -Wextra -o server.exe  server.c -lws2_32
